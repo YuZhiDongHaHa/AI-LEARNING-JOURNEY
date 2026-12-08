@@ -79,3 +79,32 @@ print(f"原始返回：{raw}")
 info=parse_json(raw)
 print(f"解析之后：{info}")
 print("解析之后",info,"|类型：",type(info))
+
+print("\n===============================批量结构化抽取=====================")
+
+tickets=[
+    "我的信用卡账单好像扣了两笔年费，你能帮我查一下吗？",
+    "手机银行转账一直提示系统繁忙，急用钱！",
+    "上个月工资到账短信没有收到，是不是卡有问题",
+    "你们网点的营业时间周末是什么样的"
+]
+
+rows=[]
+for t in tickets:
+    prompt=f'''
+抽取信息，只输出json,不要任何解释：
+{{"type":"","product","","urgency":"高/中/低","summary":""}}
+咨询内容：{t}
+'''
+    info=parse_json(ask_llm(prompt))
+    
+    info["raw_text"]=t 
+    rows.append(info)
+    print("完成：",info["summary"])
+
+df =pd.DataFrame(rows)
+
+df.to_csv("tickets.csv",index=False,encoding="utf-8-sig")
+print("\n 结果表")
+
+print(df)
